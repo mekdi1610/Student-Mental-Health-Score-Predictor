@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Predict a student mental health score from social media use, sleep, study time, and stress."
+  />
+  <title>Student Mental Health Score Predictor</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Student ML project</p>
+      <h1>Student Mental Health Score Predictor</h1>
+      <p class="lede">
+        Enter a student's social media habits, sleep, study time, and stress.
+        The page sends that to a Random Forest model and shows the predicted score.
+      </p>
+      <div class="hero-links">
+        <a href="/docs">API docs</a>
+        <a href="/health">Health check</a>
+        <a href="/meta">Model card</a>
+      </div>
+    </header>
+
+    <section class="stats" id="stats" hidden>
+      <article>
+        <p class="stat-label">Test R²</p>
+        <p class="stat-value" id="stat-r2">—</p>
+      </article>
+      <article>
+        <p class="stat-label">Test MAE</p>
+        <p class="stat-value" id="stat-mae">—</p>
+      </article>
+      <article>
+        <p class="stat-label">Training rows</p>
+        <p class="stat-value" id="stat-rows">—</p>
+      </article>
+      <article>
+        <p class="stat-label">Model</p>
+        <p class="stat-value" id="stat-model">Random Forest</p>
+      </article>
+    </section>
+
+    <section class="layout">
+      <form id="predict-form" class="card" novalidate>
+        <h2>Student inputs</h2>
+        <p class="hint">
+          The model was trained on students aged 18-24. Other ages are allowed,
+          but those predictions are extrapolations.
+        </p>
+
+        <div class="grid">
+          <label>
+            Age
+            <input name="Age" type="number" min="13" max="80" value="21" required />
+          </label>
+
+          <label>
+            Gender
+            <select name="Gender" required>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </label>
+
+          <label>
+            Country
+            <select name="Country" id="country" required></select>
+          </label>
+
+          <label>
+            Academic level
+            <select name="Academic_Level" required>
+              <option>High School</option>
+              <option selected>Undergraduate</option>
+              <option>Graduate</option>
+            </select>
+          </label>
+
+          <label>
+            Most used platform
+            <select name="Most_Used_Platform" required>
+              <option>Facebook</option>
+              <option selected>Instagram</option>
+              <option>KakaoTalk</option>
+              <option>LINE</option>
+              <option>LinkedIn</option>
+              <option>Snapchat</option>
+              <option>TikTok</option>
+              <option>Twitter</option>
+              <option>VKontakte</option>
+              <option>WeChat</option>
+              <option>WhatsApp</option>
+              <option>YouTube</option>
+            </select>
+          </label>
+
+          <label>
+            Purpose of use
+            <select name="Purpose_Of_Use" required>
+              <option>Education</option>
+              <option selected>Entertainment</option>
+              <option>Networking</option>
+              <option>News</option>
+            </select>
+          </label>
+
+          <label>
+            Avg daily usage (hours)
+            <input name="Avg_Daily_Usage_Hours" type="number" min="0" max="24" step="0.1" value="4.6" required />
+          </label>
+
+          <label>
+            Daily unlocks
+            <input name="Daily_Unlocks" type="number" min="0" max="500" value="166" required />
+          </label>
+
+          <label>
+            Study hours
+            <input name="Study_Hours" type="number" min="0" max="24" step="0.1" value="4.0" required />
+          </label>
+
+          <label>
+            Physical activity (hours)
+            <input name="Physical_Activity_Hours" type="number" min="0" max="24" step="0.1" value="1.8" required />
+          </label>
+
+          <label>
+            Sleep hours per night
+            <input name="Sleep_Hours_Per_Night" type="number" min="0" max="24" step="0.1" value="6.7" required />
+          </label>
+
+          <label>
+            Stress level
+            <select name="Stress_Level" required>
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+              <option>Very High</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn">Predict score</button>
+        </div>
+      </form>
+
+      <aside class="card result-card">
+        <h2>Prediction</h2>
+        <div id="status" class="status idle">Waiting for a prediction.</div>
+
+        <div id="result" class="result hidden">
+          <p class="score-label">Predicted mental health score</p>
+          <p id="score" class="score">—</p>
+          <p id="band" class="band">—</p>
+          <p id="note" class="muted"></p>
+
+          <dl class="metrics">
+            <div>
+              <dt>Confidence</dt>
+              <dd id="confidence">—</dd>
+            </div>
+            <div>
+              <dt>Tree uncertainty</dt>
+              <dd id="uncertainty">—</dd>
+            </div>
+            <div>
+              <dt>Typical error (MAE)</dt>
+              <dd id="typical-error">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <pre id="error-box" class="error-box hidden"></pre>
+
+        <div class="features" id="features" hidden>
+          <h3>What the forest leaned on</h3>
+          <ol id="feature-list"></ol>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      FastAPI · Pydantic · scikit-learn · Render
+    </footer>
+  </main>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
